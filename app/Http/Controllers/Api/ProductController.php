@@ -16,14 +16,16 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        return Product::with('category')
+        $query = Product::with('category')
             ->where('is_active', true)
             ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
             ->when($request->category_id, fn ($q, $id) => $q->where('category_id', $id))
             ->when($request->min_price, fn ($q, $price) => $q->where('price', '>=', $price))
             ->when($request->max_price, fn ($q, $price) => $q->where('price', '<=', $price))
-            ->latest()
-            ->paginate(12);
+            ->latest();
+
+        // Return paginated response with proper structure
+        return $query->paginate(12);
     }
 
     public function show(Product $product)
